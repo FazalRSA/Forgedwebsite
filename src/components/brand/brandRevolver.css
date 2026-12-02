@@ -1,0 +1,304 @@
+/* "Forged wheels also for": make tiles and the revolver selector (BrandRevolver.tsx). */
+
+.brv-bento {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 190px;
+}
+.brv-tile[data-shape='wide'] { grid-column: span 2; }
+@media (min-width: 768px) {
+  .brv-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 230px; gap: 18px; }
+  .brv-tile[data-shape='tall'] { grid-row: span 2; }
+}
+/* On phones the two tall makes sit side by side, one row high. */
+@media (max-width: 767px) {
+  .brv-tile[data-shape='wide']:nth-last-child(-n + 2) { grid-column: span 1; }
+}
+
+.brv-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(120% 90% at 50% 115%, color-mix(in oklab, var(--brv-accent) 10%, transparent), transparent 62%),
+    radial-gradient(130% 95% at 50% 0%, #2c2c33 0%, #1b1b20 48%, #121215 100%);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-tile:hover,
+.brv-tile:focus-within {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklab, var(--brv-accent) 55%, #333);
+  box-shadow:
+    0 24px 60px -22px color-mix(in oklab, var(--brv-accent) 45%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--brv-accent) 22%, transparent);
+  outline: none;
+}
+.brv-tile:has(:focus-visible) { outline: 2px solid #f43f5e; outline-offset: 3px; }
+.brv-tile[data-logo='false'] .brv-name { display: none; }
+
+.brv-logo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  object-fit: contain;
+  max-width: 44%;
+  max-height: 44%;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-tile[data-shape='wide'] .brv-logo { max-width: 34%; max-height: 58%; }
+.brv-tile[data-shape='tall'] .brv-logo { max-height: 38%; }
+.brv-tile:hover .brv-logo { transform: scale(0.9) translateY(-6px); }
+
+/* A make with no logo file yet: its name, set like a badge. */
+.brv-wordmark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  width: max-content;
+  max-width: 86%;
+  height: max-content;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(18px, 2.4vw, 32px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--brv-accent) 70%, #fff);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-tile:hover .brv-wordmark { transform: scale(0.94) translateY(-6px); }
+
+/* The wheels circling behind the logo on hover: a peek at the selector. */
+.brv-peek { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.45s; }
+.brv-peek img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  object-fit: contain;
+  opacity: 0.85;
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)) scale(0.4);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-tile:hover .brv-peek,
+.brv-tile:focus-within .brv-peek { opacity: 1; animation: brv-peek-spin 9s linear infinite; }
+.brv-tile:hover .brv-peek img,
+.brv-tile:focus-within .brv-peek img { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)) scale(1); }
+@keyframes brv-peek-spin { to { transform: rotate(360deg); } }
+@media (hover: none) { .brv-peek { display: none; } }
+
+.brv-name {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  z-index: 3;
+  max-width: calc(100% - 92px);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.05;
+  color: #fff;
+}
+.brv-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background 0.25s, color 0.25s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-tile:hover .brv-arrow { background: var(--brv-accent); color: #111; transform: rotate(-45deg); }
+@media (max-width: 767px) {
+  .brv-name { font-size: 17px; left: 16px; bottom: 16px; max-width: calc(100% - 70px); }
+  .brv-arrow { width: 40px; height: 40px; right: 12px; bottom: 12px; }
+  .brv-tile:not([data-shape='wide']) .brv-name,
+  .brv-tile[data-shape='wide']:nth-last-child(-n + 2) .brv-name { font-size: 15px; }
+  .brv-wordmark { font-size: 14px; }
+}
+
+/* ---------- the selector ---------- */
+.brv-dialog {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+}
+.brv-dialog::backdrop { background: rgba(6, 6, 8, 0.78); backdrop-filter: blur(10px) saturate(0.8); }
+.brv-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 24px;
+  padding: 40px clamp(20px, 5vw, 80px);
+  background: radial-gradient(60% 70% at 32% 52%, color-mix(in oklab, var(--brv-accent) 15%, transparent), transparent 70%);
+}
+.brv-cyl {
+  position: relative;
+  width: min(80vh, 44vw, 700px);
+  aspect-ratio: 1;
+  justify-self: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.brv-cyl:active { cursor: grabbing; }
+.brv-dialog[open] .brv-cyl { animation: brv-cyl-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.brv-dialog[open] .brv-info { animation: brv-rise 0.7s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes brv-cyl-in { from { opacity: 0; transform: scale(0.6) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes brv-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.brv-body {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 0deg, #2a2a30, #17171b 25%, #2d2d33 50%, #151518 75%, #2a2a30);
+  box-shadow: inset 0 0 0 2px #34343a, inset 0 0 70px rgba(0, 0, 0, 0.85), 0 40px 120px -30px rgba(0, 0, 0, 0.9);
+}
+.brv-body::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed #2f2f35; }
+.brv-flute {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6%;
+  height: 14%;
+  margin: -7% 0 0 -3%;
+  border-radius: 40px;
+  background: linear-gradient(90deg, #0c0c0e, #232328 60%, #0f0f12);
+  box-shadow: inset 0 0 8px #000;
+  transform: rotate(var(--a)) translateY(-300%);
+}
+.brv-chamber {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28%;
+  aspect-ratio: 1;
+  margin: -14% 0 0 -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0a0a0c 55%, #1d1d22 70%, #2e2e35 72%, #121215 76%);
+  box-shadow: inset 0 6px 22px rgba(0, 0, 0, 0.95);
+  will-change: transform;
+}
+.brv-chamber img {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: brightness(0.45) saturate(0.6);
+  transition: filter 0.35s;
+}
+.brv-chamber[data-active='true'] img { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.7)); }
+.brv-chamber .brv-ring {
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  border: 2px solid var(--brv-accent);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brv-chamber[data-active='true'] .brv-ring {
+  opacity: 0.85;
+  transform: scale(1);
+  box-shadow: 0 0 40px color-mix(in oklab, var(--brv-accent) 55%, transparent), inset 0 0 30px color-mix(in oklab, var(--brv-accent) 30%, transparent);
+}
+.brv-chamber-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(11px, 1.3vw, 16px);
+  color: rgba(255, 255, 255, 0.5);
+}
+.brv-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 24%;
+  aspect-ratio: 1;
+  margin: -12% 0 0 -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2b2b31, #111114 70%);
+  box-shadow: inset 0 0 0 2px #3a3a41, 0 10px 40px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.brv-hub img { max-width: 64%; max-height: 60%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6)); }
+.brv-hub span {
+  padding: 0 10%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(10px, 1.2vw, 15px);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--brv-accent) 70%, #fff);
+}
+/* The firing pin at twelve o'clock marks the chosen chamber. */
+.brv-pin {
+  position: absolute;
+  left: 50%;
+  top: -2.5%;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  margin-left: -13px;
+  border: 13px solid transparent;
+  border-top: 17px solid var(--brv-accent);
+  filter: drop-shadow(0 0 10px var(--brv-accent));
+}
+.brv-pin[data-kick='true'] { animation: brv-kick 0.18s ease-out; }
+@keyframes brv-kick { 50% { transform: translateY(6px); } }
+
+.brv-info { max-width: 460px; }
+.brv-title { margin: 10px 0 14px; font-family: var(--font-display); font-weight: 900; font-size: clamp(44px, 6vw, 84px); line-height: 0.95; }
+.brv-swap { animation: brv-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.brv-dots { display: flex; gap: 7px; }
+.brv-dots span { width: 7px; height: 7px; border-radius: 50%; background: #3a3a40; transition: background 0.3s, transform 0.3s; }
+.brv-dots span[data-on='true'] { background: var(--brv-accent); transform: scale(1.35); }
+
+@media (max-width: 900px) {
+  .brv-stage { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 84px 20px 32px; gap: 14px; overflow-y: auto; }
+  .brv-cyl { width: min(84vw, 46vh); }
+  .brv-info { margin: 0 auto; text-align: center; }
+  .brv-center-sm { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brv-tile, .brv-logo, .brv-wordmark, .brv-peek img, .brv-arrow, .brv-chamber img, .brv-ring { transition: none; }
+  .brv-tile:hover .brv-peek, .brv-tile:focus-within .brv-peek { animation: none; }
+  .brv-dialog[open] .brv-cyl, .brv-dialog[open] .brv-info, .brv-swap, .brv-pin[data-kick='true'] { animation: none; }
+}
