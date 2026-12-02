@@ -60,6 +60,8 @@ const RevolverDialog: React.FC<{ brand: CarBrand | null; chambers: Chamber[]; on
   const chamberRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [sound, setSound] = useState(false);
+  // A render that fails to load (removed or renamed) shows the series name instead.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
   const soundRef = useRef(false);
   soundRef.current = sound;
 
@@ -304,8 +306,16 @@ const RevolverDialog: React.FC<{ brand: CarBrand | null; chambers: Chamber[]; on
                 }}
               >
                 <span className="brv-ring" aria-hidden="true" />
-                {c.image ? (
-                  <img src={c.image} alt="" width={300} height={300} decoding="async" draggable={false} />
+                {c.image && !broken.has(c.series.code) ? (
+                  <img
+                    src={c.image}
+                    alt=""
+                    width={300}
+                    height={300}
+                    decoding="async"
+                    draggable={false}
+                    onError={() => setBroken((prev) => new Set(prev).add(c.series.code))}
+                  />
                 ) : (
                   <span className="brv-chamber-name">{c.series.code}</span>
                 )}
@@ -436,6 +446,9 @@ export const ForgedForBrands: React.FC<{ series: readonly SixnineSeries[]; wheel
                           alt=""
                           loading="lazy"
                           decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
                           style={{
                             ['--a' as string]: `${(i * 360) / chambers.length}deg`,
                             ['--r' as string]: brand.shape === 'wide' ? '82px' : '110px',
@@ -445,7 +458,16 @@ export const ForgedForBrands: React.FC<{ series: readonly SixnineSeries[]; wheel
                   )}
                 </span>
                 {brand.logo ? (
-                  <img className="brv-logo" src={brand.logo} alt="" loading="lazy" decoding="async" />
+                  <img
+                    className="brv-logo"
+                    src={brand.logo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
                 ) : (
                   <span className="brv-wordmark" aria-hidden="true">
                     {brand.name}
