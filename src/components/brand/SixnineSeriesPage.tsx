@@ -22,7 +22,7 @@ import { ContactCta, CTA_PRIMARY_CLASS, CTA_SECONDARY_CLASS } from './ContactCta
 import { PRODUCT_GRID_CLASS, ProductCard } from './ProductCard';
 import { EYEBROW_CLASS } from './sectionStyles';
 import { seriesImage, stockOfSeries } from './SixnineSeriesTile';
-import { SeriesShowcaseCard } from './SixnineShowcase';
+import { ForgedForBrands } from './BrandRevolver';
 
 const WRAP = 'max-w-7xl mx-auto px-4 sm:px-6 md:px-10';
 const H2 = 'mt-2 text-3xl sm:text-4xl font-light tracking-[-0.03em] leading-tight text-white';
@@ -327,19 +327,7 @@ export const SixnineSeriesPage: React.FC<{ series: SixnineSeries }> = ({ series 
           </div>
         </section>
 
-        <section aria-labelledby="more-heading" className="border-t border-[#26262E] bg-[#141418]">
-          <div className={`${WRAP} py-12 sm:py-16`}>
-            <span className={EYEBROW_CLASS}>Sixnine range</span>
-            <h2 id="more-heading" className={H2}>More Sixnine series</h2>
-            <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((other) => (
-                <li key={other.code}>
-                  <SeriesShowcaseCard series={other} wheels={wheels} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <ForgedForBrands series={others} wheels={wheels} />
 
         <BrandEnquirySection
           heading={`Ask us about the ${series.code}`}
